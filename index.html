@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECRET BOX</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 22px 17px;
+  min-height: 100vh;
+  background: #0b0b0d;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 30px 0;
+}
+
+h1 {
+  color: #d9b45b;
+  letter-spacing: 5px;
+  font-size: 30px;
+}
+
+.subtitle {
+  color: #a58b51;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+h2 { color: #d9b45b; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.card {
+  background: linear-gradient(145deg,#242424,#141414);
+  border: 1px solid #80652f;
+  border-radius: 18px;
+  padding: 27px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.card:active {
+  transform: scale(.94);
+}
+
+.emoji { font-size: 38px; }
+
+.card p {
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+button {
+  border: 0;
+  background: linear-gradient(135deg,#f1d48a,#b58a36);
+  color: #17120a;
+  padding: 15px;
+  border-radius: 12px;
+  font-weight: bold;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+#page { display: none; }
+
+.resource {
+  background: #1b1b1d;
+  border: 1px solid #594722;
+  border-radius: 14px;
+  padding: 17px;
+  margin: 12px 0;
+}
+
+.resource a {
+  color: #e5bd64;
+}
+
+.back {
+  width: auto;
+  background: #242424;
+  color: #e5bd64;
+  border: 1px solid #80652f;
+}
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0,0,0,.88);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 360px;
+  padding: 30px 22px;
+  text-align: center;
+  background: #191919;
+  border: 1px solid #d9b45b;
+  border-radius: 22px;
+  box-shadow: 0 0 35px #9b752c44;
+  animation: appear .4s ease;
+}
+
+.modal-icon { font-size: 55px; }
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.75) translateY(25px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+footer {
+  text-align: center;
+  color: #80652f;
+  margin-top: 45px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SECRET BOX</h1>
+  <div class="subtitle">PREMIUM RESOURCE CATALOG</div>
+</header>
+
+<div id="home">
+  <h2>✦ Выбери категорию</h2>
+  <div class="grid" id="categories"></div>
+</div>
+
+<div id="page">
+  <button class="back" onclick="goHome()">← Назад</button>
+  <h2 id="pageTitle"></h2>
+  <div id="resources"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-icon">🔐</div>
+    <h2>SECRET ACCESS</h2>
+    <p>Ты уверен, что хочешь продолжить?</p>
+    <p style="color:#bda46c;font-size:13px">
+      Нажми на кнопку ниже
+    </p>
+    <button onclick="openPrank()">НАЖМИ ➜</button>
+    <button onclick="closeModal()"
+      style="background:#292929;color:white">
+      НАЗАД
+    </button>
+  </div>
+</div>
+
+<footer>✦ SECRET BOX ✦</footer>
+
+<script>
+const categories = [
+  ["🎮","Игры"],
+  ["💻","Программы"],
+  ["❤️","Любовь"],
+  ["🔞","18+"]
+];
+
+const data = {
+  "Игры": [],
+  "Программы": [],
+  "Любовь": []
+};
+
+// Позже сюда добавим твою ссылку
+const PRANK_URL = "https://example.com";
+
+const grid = document.getElementById("categories");
+
+categories.forEach(([emoji,name]) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML =
+    `<div class="emoji">${emoji}</div><p>${name}</p>`;
+
+  card.onclick = () => {
+    if(name === "18+") {
+      document.getElementById("overlay").style.display = "flex";
+    } else {
+      openCategory(name);
+    }
+  };
+
+  grid.appendChild(card);
+});
+
+function openCategory(name) {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("page").style.display = "block";
+  document.getElementById("pageTitle").textContent = name;
+
+  const list = document.getElementById("resources");
+  list.innerHTML = "";
+
+  if(!data[name].length) {
+    list.textContent = "Скоро здесь появятся ресурсы ✨";
+    return;
+  }
+
+  data[name].forEach(item => {
+    const div = document.createElement("div");
+    div.className = "resource";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const description = document.createElement("p");
+    description.textContent = item.description;
+
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Перейти ➜";
+
+    div.append(title,description,link);
+    list.appendChild(div);
+  });
+}
+
+function goHome() {
+  document.getElementById("page").style.display = "none";
+  document.getElementById("home").style.display = "block";
+}
+
+function closeModal() {
+  document.getElementById("overlay").style.display = "none";
+}
+
+function openPrank() {
+  window.open(PRANK_URL,"_blank");
+}
+</script>
+
+</body>
+</html>
